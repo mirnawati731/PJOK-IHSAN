@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif PJOK Kelas 5 SD - Semester Ganjil</title>
+  <style>
+    :root {
+      --primary: #0277bd;
+      --primary-dark: #01579b;
+      --secondary: #00897b;
+      --accent: #ffb300;
+      --bg-top: #e1f5fe;
+      --bg-bottom: #e8f5e9;
+      --card: #ffffff;
+      --text: #263238;
+      --correct: #2e7d32;
+      --correct-bg: #c8e6c9;
+      --wrong: #c62828;
+      --wrong-bg: #ffcdd2;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-top) 0%, #f1f8e9 55%, var(--bg-bottom) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border-radius: 24px;
+      border: 4px solid #29b6f6;
+      box-shadow: 0 14px 32px rgba(1, 87, 155, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0288d1, #01579b);
+      color: white;
+      padding: 20px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.4px;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .sound-toggle {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid white;
+      color: white;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e1f5fe;
+      padding: 10px 22px;
+      border-bottom: 2px solid #b3e5fc;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #01579b;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      height: 12px;
+      background: #cfd8dc;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 0 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00acc1, #43a047);
+      transition: width 0.35s ease;
+    }
+
+    .content {
+      padding: 24px 26px 30px;
+      text-align: center;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-emoji {
+      font-size: 4.2rem;
+      margin: 6px 0;
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 18px auto;
+      max-width: 660px;
+      text-align: left;
+    }
+
+    .topic-card {
+      background: #f1f8e9;
+      border: 2px solid #aed581;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #33691e;
+    }
+
+    .topic-badge {
+      display: inline-block;
+      background: #e0f2f1;
+      color: #00695c;
+      border: 2px solid #80cbc4;
+      padding: 5px 15px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .illustration-banner {
+      background: #f5f9ff;
+      border: 2px solid #bbdefb;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin: 0 auto 16px;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .big-emoji {
+      font-size: 3rem;
+      flex-shrink: 0;
+    }
+
+    .context-hint {
+      text-align: left;
+      font-size: 0.94rem;
+      color: #0d47a1;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #1a237e;
+      margin: 10px auto 20px;
+      max-width: 660px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      border-radius: 14px;
+      border: 2px solid #90caf9;
+      background: #f4faff;
+      color: #0d47a1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #e1f5fe;
+      border-color: #0288d1;
+      transform: translateX(4px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      background: #0277bd;
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--correct);
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--wrong);
+    }
+
+    .feedback-box {
+      display: none;
+      margin: 18px auto 0;
+      max-width: 660px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      line-height: 1.48;
+      text-align: left;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.is-correct {
+      background: #e8f5e9;
+      border: 2px solid #43a047;
+      color: #1b5e20;
+    }
+
+    .feedback-box.is-wrong {
+      background: #fff3e0;
+      border: 2px solid #fb8c00;
+      color: #e65100;
+    }
+
+    .feedback-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, #00897b, #00695c);
+      color: white;
+      border: none;
+      padding: 13px 28px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      border-radius: 99px;
+      cursor: pointer;
+      margin-top: 20px;
+      box-shadow: 0 4px 0 #004d40;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #0288d1, #01579b);
+      box-shadow: 0 4px 0 #01579b;
+      margin-left: 8px;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #fffde7, #fff9c4);
+      border: 3px solid #fbc02d;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 10px auto 16px;
+      max-width: 580px;
+    }
+
+    .medal-icon {
+      font-size: 4.2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .score-big {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #e65100;
+      margin: 4px 0;
+    }
+
+    .summary-box {
+      background: #e0f7fa;
+      border: 2px solid #4dd0e1;
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin: 14px auto;
+      max-width: 580px;
+      text-align: left;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #004d40;
+    }
+
+    .review-list {
+      text-align: left;
+      max-width: 660px;
+      margin: 18px auto 0;
+      display: none;
+    }
+
+    .review-item {
+      background: #fafafa;
+      border: 2px solid #cfd8dc;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    .review-item.ok {
+      border-left: 6px solid #2e7d32;
+    }
+
+    .review-item.no {
+      border-left: 6px solid #c62828;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app-container">
+  <div class="header">
+    <button class="sound-toggle" id="soundBtn" title="Suara Efek">🔊</button>
+    <h1>🏆 Tantangan Juara PJOK Kelas 5 SD</h1>
+    <p>Asesmen Interaktif Semester Ganjil (20 Soal Pilihan Ganda)</p>
+  </div>
+
+  <div class="status-bar" id="statusBar" style="display:none;">
+    <span id="qCounter">Soal 1/20</span>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span id="scoreCounter">Skor: 0</span>
+  </div>
+
+  <div class="content">
+    <!-- LAYAR MULAI -->
+    <div class="screen active" id="startScreen">
+      <div class="hero-emoji">⚽🏐🏃‍♂️🥋💪</div>
+      <h2>Siap Menguji Kemampuan PJOK Semester Ganjil?</h2>
+      <p style="font-size: 1.02rem; max-width: 600px; margin: 0 auto; line-height: 1.5;">
+        Kuis ini berisi <b>20 soal berbasis studi kasus & praktik gerak</b> sesuai materi PJOK Kelas 5 SD Semester Ganjil. Setiap jawaban benar bernilai <b>5 poin</b> (Skor Maksimal: <b>100</b>).
+      </p>
+
+      <div class="topic-grid">
+        <div class="topic-card">⚽ 1. Permainan Bola Besar (Sepak Bola, Bola Voli, Bola Basket)</div>
+        <div class="topic-card">⚾ 2. Permainan Bola Kecil (Kasti & Rounders)</div>
+        <div class="topic-card">🏃 3. Atletik (Jalan, Lari, Lompat, Lempar)</div>
+        <div class="topic-card">🥋 4. Bela Diri Pencak Silat (Kuda-kuda, Pukulan, Tangkisan)</div>
+        <div class="topic-card">💪 5. Kebugaran Jasmani (Daya Tahan Jantung & Paru)</div>
+      </div>
+
+      <button class="btn-main" onclick="startQuiz()">Mulai Kuis Sekarang 🚀</button>
+    </div>
+
+    <!-- LAYAR KUIS -->
+    <div class="screen" id="quizScreen">
+      <div class="topic-badge" id="topicBadge">Bab 1: Permainan Bola Besar</div>
+
+      <div class="illustration-banner">
+        <span class="big-emoji" id="questionEmoji">⚽</span>
+        <div class="context-hint" id="contextHint">Kombinasi gerak lokomotor, non-lokomotor, dan manipulatif dalam permainan.</div>
+      </div>
+
+      <div class="question-text" id="questionText">Pertanyaan muncul di sini</div>
+
+      <div class="options-grid" id="optionsContainer"></div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div id="feedbackDesc"></div>
+      </div>
+
+      <button class="btn-main" id="nextBtn" style="display:none;" onclick="nextQuestion()">Soal Berikutnya ➡️</button>
+    </div>
+
+    <!-- LAYAR HASIL -->
+    <div class="screen" id="resultScreen">
+      <div class="result-card">
+        <span class="medal-icon" id="medalIcon">🥇</span>
+        <h2 id="medalTitle" style="margin: 4px 0; color: #e65100;">Predikat: Sangat Baik (Atlet Cerdas!)</h2>
+        <div class="score-big" id="finalScore">Nilai: 100</div>
+        <div id="finalCorrect" style="font-weight: 700; color: #37474f;">Benar: 20 dari 20 Soal</div>
+      </div>
+
+      <div class="summary-box">
+        <b>📋 Catatan Evaluasi Guru PJOK:</b><br>
+        Pemahaman variasi dan kombinasi gerak dasar (lokomotor, non-lokomotor, dan manipulatif) sangat penting sebelum mempraktikkan olahraga di lapangan. Terus jaga kebugaran jasmani melalui latihan teratur, pemanasan sebelum berolahraga, dan sikap sportivitas bersama teman!
+      </div>
+
+      <div>
+        <button class="btn-main" onclick="startQuiz()">Ulangi Kuis 🔄</button>
+        <button class="btn-main btn-secondary" onclick="toggleReview()">Pembahasan Lengkap 📖</button>
+      </div>
+
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    // BAB 1: PERMAINAN BOLA BESAR (1-5)
+    {
+      topic: "Bab 1: Permainan Bola Besar (Sepak Bola)",
+      emoji: "⚽🏃‍♂️",
+      hint: "Kombinasi gerak lokomotor dan manipulatif dalam sepak bola.",
+      question: "1. Rafa berlari menggiring bola melewati rintangan, lalu menendang bola ke arah gawang. Kombinasi gerak dasar yang dilakukan Rafa adalah ....",
+      options: [
+        "A. Non-lokomotor dan manipulatif",
+        "B. Lokomotor dan manipulatif",
+        "C. Non-lokomotor dan lokomotor",
+        "D. Manipulatif dan keseimbangan statis"
+      ],
+      answer: 1,
+      explanation: "Berlari termasuk gerak lokomotor (berpindah tempat), sedangkan menggiring dan menendang bola termasuk gerak manipulatif (menggunakan objek/bola)."
+    },
+    {
+      topic: "Bab 1: Permainan Bola Besar (Sepak Bola)",
+      emoji: "🦶⚽",
+      hint: "Teknik mengoper bola jarak pendek yang akurat.",
+      question: "2. Saat bermain sepak bola, Dimas ingin mengoper bola mendatar kepada teman yang berjarak dekat agar mudah dikontrol. Bagian kaki yang paling tepat digunakan Dimas adalah ....",
+      options: [
+        "A. Ujung jari kaki",
+        "B. Tumit kaki",
+        "C. Kaki bagian dalam",
+        "D. Telapak kaki bagian depan"
+      ],
+      answer: 2,
+      explanation: "Menendang menggunakan kaki bagian dalam memiliki bidang sentuh yang luas sehingga arah bola mendatar lebih akurat untuk operan jarak pendek."
+    },
+    {
+      topic: "Bab 1: Permainan Bola Besar (Bola Voli)",
+      emoji: "🏐🙌",
+      hint: "Kombinasi gerak dalam permainan bola voli mini.",
+      question: "3. Dalam permainan bola voli mini, Sinta menekuk kedua lutut dan mengayunkan kedua lengan lurus ke atas saat menerima bola yang datang rendah. Gerakan tersebut merupakan kombinasi ....",
+      options: [
+        "A. Gerak lokomotor dan pukulan servis",
+        "B. Gerak non-lokomotor (menekuk & mengayun) dan manipulatif (passing bawah)",
+        "C. Gerak lokomotor (melompat) dan lemparan bola",
+        "D. Gerak manipulatif dan lari cepat"
+      ],
+      answer: 1,
+      explanation: "Menekuk lutut dan mengayun lengan di tempat adalah gerak non-lokomotor, sedangkan memantulkan bola voli saat passing bawah adalah gerak manipulatif."
+    },
+    {
+      topic: "Bab 1: Permainan Bola Besar (Bola Voli)",
+      emoji: "🏐⬆️",
+      hint: "Teknik dasar mengumpan bola di atas kepala.",
+      question: "4. Posisi jari-jari tangan yang benar saat melakukan passing atas dalam permainan bola voli adalah ....",
+      options: [
+        "A. Mengepal rapat seperti memukul",
+        "B. Terbuka lebar dan agak melengkung membentuk mangkuk di atas dahi",
+        "C. Lurus rapat saling mengunci di depan dada",
+        "D. Satu tangan mengepal dan satu tangan terbuka"
+      ],
+      answer: 1,
+      explanation: "Saat passing atas, jari-jari tangan dibuka agak melengkung menyerupai mangkuk di depan atas dahi agar bola dapat didorong dengan lentur dan terarah."
+    },
+    {
+      topic: "Bab 1: Permainan Bola Besar (Bola Basket)",
+      emoji: "🏀⛹️‍♂️",
+      hint: "Gerak dasar memantulkan bola dalam permainan bola basket.",
+      question: "5. Bima berjalan sambil memantul-mantulkan bola basket ke lantai menggunakan satu tangan secara berulang. Gerakan ini disebut ....",
+      options: [
+        "A. Shooting",
+        "B. Chest pass",
+        "C. Dribbling",
+        "D. Rebound"
+      ],
+      answer: 2,
+      explanation: "Dribbling (menggiring bola) dalam bola basket dilakukan dengan cara memantul-mantulkan bola ke lantai menggunakan satu tangan sambil berjalan atau berlari."
+    },
+
+    // BAB 2: PERMAINAN BOLA KECIL (6-9)
+    {
+      topic: "Bab 2: Permainan Bola Kecil (Kasti)",
+      emoji: "⚾🖐️",
+      hint: "Teknik dasar melempar bola dalam permainan kasti.",
+      question: "6. Dalam permainan kasti, pelambung bertugas melambungkan bola ke arah pemukul dengan ayunan tangan dari bawah ke atas secara perlahan. Jenis lemparan ini disebut ....",
+      options: [
+        "A. Lemparan melambung",
+        "B. Lemparan mendatar",
+        "C. Lemparan menyusur tanah",
+        "D. Lemparan memantul"
+      ],
+      answer: 0,
+      explanation: "Lemparan melambung diayunkan dari bawah ke atas sehingga arah bola membentuk lengkungan tinggi dan mudah dijangkau pemukul atau teman jarak jauh."
+    },
+    {
+      topic: "Bab 2: Permainan Bola Kecil (Kasti)",
+      emoji: "🥎🏃‍♀️",
+      hint: "Kombinasi gerak dalam permainan bola kasti.",
+      question: "7. Setelah berhasil memukul bola kasti dengan kayu pemukul, Rani segera berlari menuju tiang hinggap pertama. Kombinasi gerak yang dilakukan Rani adalah ....",
+      options: [
+        "A. Manipulatif (memukul bola) dan lokomotor (berlari)",
+        "B. Non-lokomotor (memutar badan) dan manipulatif (menangkap)",
+        "C. Lokomotor (melompat) dan non-lokomotor (membungkuk)",
+        "D. Manipulatif (melempar) dan non-lokomotor (mengayun)"
+      ],
+      answer: 0,
+      explanation: "Memukul bola dengan tongkat termasuk gerak manipulatif, kemudian berlari menuju tiang hinggap adalah gerak lokomotor."
+    },
+    {
+      topic: "Bab 2: Permainan Bola Kecil (Rounders)",
+      emoji: "⚾🧤",
+      hint: "Cara mematikan lawan dalam permainan rounders.",
+      question: "8. Perbedaan cara mematikan pelari antara permainan kasti dan rounders yang paling tepat adalah ....",
+      options: [
+        "A. Pada kasti bola ditendang, pada rounders bola dilempar",
+        "B. Pada kasti bola dilemparkan ke tubuh pelari, sedangkan pada rounders cukup menyentuhkan bola ke tubuh pelari (men-tik) atau menginjak base",
+        "C. Pada rounders pemain tidak perlu memukul bola",
+        "D. Pada kasti hanya ada 1 tiang hinggap, pada rounders ada 10 base"
+      ],
+      answer: 1,
+      explanation: "Dalam permainan rounders tidak diperbolehkan melempar bola ke tubuh lawan; penjaga mematikan lawan dengan men-tik (menyentuhkan bola) atau membakar base."
+    },
+    {
+      topic: "Bab 2: Permainan Bola Kecil (Menangkap Bola)",
+      emoji: "🤲⚾",
+      hint: "Teknik menangkap bola menyusur tanah.",
+      question: "9. Bola kasti menggelinding cepat menyusur tanah menuju ke arah Edo. Sikap tubuh yang benar saat Edo menangkap bola tersebut adalah ....",
+      options: [
+        "A. Melompat tinggi dengan kedua tangan di atas kepala",
+        "B. Berdiri tegak dengan tangan di depan dada",
+        "C. Berjongkok atau berlutut satu kaki dengan kedua telapak tangan terbuka menghadap arah bola",
+        "D. Memutar badan membelakangi arah datangnya bola"
+      ],
+      answer: 2,
+      explanation: "Untuk menangkap bola menyusur tanah, posisi badan harus direndahkan (berjongkok atau bertumpu satu lutut) agar bola tidak lolos di antara kaki."
+    },
+
+    // BAB 3: ATLETIK (10-13)
+    {
+      topic: "Bab 3: Atletik (Jalan dan Lari)",
+      emoji: "🚶‍♂️🏃‍♂️",
+      hint: "Perbedaan prinsip dasar jalan cepat dan lari.",
+      question: "10. Perbedaan utama antara gerak dasar jalan dan lari terletak pada ....",
+      options: [
+        "A. Ayunan kedua lengan di samping badan",
+        "B. Pandangan mata yang lurus ke depan",
+        "C. Pada saat berjalan salah satu kaki selalu menapak tanah, sedangkan saat berlari ada saat kedua kaki melayang di udara",
+        "D. Panjang lintasan yang digunakan saat bertanding"
+      ],
+      answer: 2,
+      explanation: "Ciri khas jalan adalah kontak kaki yang tidak terputus dengan tanah, sedangkan pada lari terdapat fase melayang (kedua kaki tidak menyentuh tanah sesaat)."
+    },
+    {
+      topic: "Bab 3: Atletik (Lompat Jauh)",
+      emoji: "🦘📏",
+      hint: "Urutan tahapan gerak dasar lompat jauh.",
+      question: "11. Urutan tahapan gerakan lompat jauh yang benar dari awal hingga akhir adalah ....",
+      options: [
+        "A. Tolakan – awalan – mendarat – melayang",
+        "B. Awalan – tolakan – melayang di udara – mendarat",
+        "C. Melayang – awalan – tolakan – mendarat",
+        "D. Awalan – melayang – mendarat – tolakan"
+      ],
+      answer: 1,
+      explanation: "Tahapan lompat jauh secara berurutan dimulai dari lari awalan, menumpu/tolakan pada papan tumpu, melayang di udara, dan mendarat dengan kedua kaki."
+    },
+    {
+      topic: "Bab 3: Atletik (Lompat Jauh)",
+      emoji: "🦵🏖️",
+      hint: "Teknik mendarat yang aman pada lompat jauh.",
+      question: "12. Saat mendarat di bak pasir lompat jauh, kedua lutut sebaiknya segera ditekuk dan berat badan didorong ke depan. Tujuan gerakan ini adalah ....",
+      options: [
+        "A. Mengurangi benturan cedera pada lutut dan agar badan tidak jatuh ke belakang",
+        "B. Memperlambat laju lari sebelum papan tumpu",
+        "C. Mengurangi jarak hasil lompatan",
+        "D. Melatih kekuatan otot leher dan bahu"
+      ],
+      answer: 0,
+      explanation: "Menekuk lutut berfungsi mengeper untuk meredam benturan, dan condong ke depan mencegah tubuh jatuh ke belakang yang dapat mengurangi jarak lompatan."
+    },
+    {
+      topic: "Bab 3: Atletik (Lempar Turbo / Roket)",
+      emoji: "🚀💪",
+      hint: "Kombinasi gerak dalam lempar roket/turbo (Kids Athletics).",
+      question: "13. Dalam cabang atletik lempar roket (turbo), siswa melakukan lari awalan beberapa langkah kemudian melemparkan roket sekuat tenaga ke depan atas. Gerakan tersebut menggabungkan ....",
+      options: [
+        "A. Gerak non-lokomotor dan keseimbangan",
+        "B. Gerak lokomotor (berlari) dan manipulatif (melempar)",
+        "C. Gerak berguling dan melompat",
+        "D. Gerak manipulatif dan duduk bersila"
+      ],
+      answer: 1,
+      explanation: "Lari awalan adalah gerak lokomotor untuk menambah momentum, lalu diikuti lemparan turbo yang merupakan gerak manipulatif."
+    },
+
+    // BAB 4: BELA DIRI PENCAK SILAT (14-17)
+    {
+      topic: "Bab 4: Bela Diri Pencak Silat (Sikap Kuda-Kuda)",
+      emoji: "🥋🦵",
+      hint: "Fungsi utama sikap kuda-kuda dalam pencak silat.",
+      question: "14. Dalam seni bela diri pencak silat, sikap kuda-kuda sangat penting dilatih sejak awal karena berfungsi sebagai ....",
+      options: [
+        "A. Hiasan gerakan agar terlihat indah saja",
+        "B. Dasar tumpuan kaki untuk menjaga keseimbangan tubuh saat menyerang maupun bertahan",
+        "C. Gerakan untuk melompat melewati rintangan tinggi",
+        "D. Cara memberi hormat sebelum pertandingan dimulai"
+      ],
+      answer: 1,
+      explanation: "Kuda-kuda memperkukuh posisi berdiri sehingga pesilat memiliki keseimbangan dan tumpuan kuat saat melakukan serangan atau tangkisan."
+    },
+    {
+      topic: "Bab 4: Bela Diri Pencak Silat (Kuda-Kuda)",
+      emoji: "🥋↔️",
+      hint: "Identifikasi jenis sikap kuda-kuda.",
+      question: "15. Kedua kaki dibuka lebar ke samping sejajar, kedua lutut ditekuk, dan berat badan ditopang secara merata oleh kedua kaki. Sikap ini disebut ....",
+      options: [
+        "A. Kuda-kuda depan",
+        "B. Kuda-kuda belakang",
+        "C. Kuda-kuda tengah",
+        "D. Kuda-kuda silang"
+      ],
+      answer: 2,
+      explanation: "Pada kuda-kuda tengah, kedua kaki dibuka selebar bahu atau lebih ke samping dengan titik berat badan berada tepat di tengah."
+    },
+    {
+      topic: "Bab 4: Bela Diri Pencak Silat (Pukulan & Tangkisan)",
+      emoji: "👊🛡️",
+      hint: "Gerak pembelaan dalam pencak silat.",
+      question: "16. Usaha pembelaan yang dilakukan dengan cara mengadakan kontak langsung untuk membendung atau mengalihkan serangan lawan menggunakan lengan atau kaki disebut ....",
+      options: [
+        "A. Pukulan",
+        "B. Tendangan",
+        "C. Tangkisan",
+        "D. Langkah geser"
+      ],
+      answer: 2,
+      explanation: "Tangkisan adalah gerakan menahan atau mengalihkan arah serangan lawan dengan kontak langsung, berbeda dengan elakan yang menghindari serangan tanpa kontak."
+    },
+    {
+      topic: "Bab 4: Bela Diri Pencak Silat (Kombinasi Gerak)",
+      emoji: "🥋⚡",
+      hint: "Kombinasi langkah dan serangan dalam pencak silat.",
+      question: "17. Andi melangkahkan kaki kanan ke depan membentuk kuda-kuda depan, kemudian melancarkan pukulan lurus ke depan. Kombinasi gerak yang dilakukan Andi adalah ....",
+      options: [
+        "A. Lokomotor (melangkah) dan non-lokomotor (kuda-kuda & pukulan)",
+        "B. Manipulatif dan lari jarak jauh",
+        "C. Lompat jauh dan tangkisan atas",
+        "D. Senam irama dan guling depan"
+      ],
+      answer: 0,
+      explanation: "Pola langkah kaki berpindah tempat merupakan gerak lokomotor, sedangkan sikap kuda-kuda serta ayunan pukulan merupakan gerak non-lokomotor."
+    },
+
+    // BAB 5: KEBUGARAN JASMANI (18-20)
+    {
+      topic: "Bab 5: Kebugaran Jasmani (Daya Tahan)",
+      emoji: "❤️🫁🏃‍♀️",
+      hint: "Latihan untuk meningkatkan daya tahan jantung dan paru-paru.",
+      question: "18. Agar tidak mudah lelah saat mengikuti kegiatan olahraga di sekolah, Putri rutin berlatih lari pelan (jogging) selama 15 menit setiap pagi. Latihan Putri bertujuan meningkatkan ....",
+      options: [
+        "A. Kelenturan otot pergelangan tangan",
+        "B. Daya tahan jantung dan paru-paru (kardiorespirasi)",
+        "C. Kecepatan reaksi kedipan mata",
+        "D. Kekuatan otot jari kaki saja"
+      ],
+      answer: 1,
+      explanation: "Jogging, bersepeda, dan berenang merupakan latihan aerobik yang efektif meningkatkan daya tahan jantung dan paru-paru."
+    },
+    {
+      topic: "Bab 5: Kebugaran Jasmani (Latihan Sirkuit)",
+      emoji: "⏱️🤸‍♂️",
+      hint: "Bentuk latihan kebugaran jasmani untuk siswa SD.",
+      question: "19. Guru PJOK membuat pos latihan yang terdiri dari pos lari bolak-balik (shuttle run), pos lompat tali, dan pos lari mengelilingi kerucut. Latihan beberapa pos secara berurutan ini disebut ....",
+      options: [
+        "A. Latihan peregangan statis",
+        "B. Latihan sirkuit (circuit training)",
+        "C. Latihan relaksasi pernapasan",
+        "D. Latihan keseimbangan duduk"
+      ],
+      answer: 1,
+      explanation: "Latihan sirkuit (circuit training) memadukan beberapa pos latihan fisik yang dilakukan secara berurutan untuk melatih kebugaran secara menyeluruh."
+    },
+    {
+      topic: "Bab 5: Kebugaran Jasmani (Pemanasan & Pendinginan)",
+      emoji: "🧘‍♂️💧",
+      hint: "Pentingnya pemanasan sebelum berolahraga.",
+      question: "20. Sebelum melakukan tes kebugaran jasmani, seluruh siswa kelas 5 melakukan peregangan dan lari-lari kecil di tempat. Manfaat utama kegiatan tersebut adalah ....",
+      options: [
+        "A. Menurunkan suhu tubuh agar cepat mengantuk",
+        "B. Menaikkan suhu tubuh secara bertahap dan melemaskan otot agar terhindar dari cedera",
+        "C. Menghabiskan waktu pelajaran olahraga",
+        "D. Menghentikan detak jantung sebelum berlari"
+      ],
+      answer: 1,
+      explanation: "Pemanasan (warming up) mempersiapkan otot, sendi, serta sistem peredaran darah sehingga tubuh siap beraktivitas berat dan terhindar dari kram atau cedera."
+    }
+  ];
+
+  let currentIdx = 0;
+  let score = 0;
+  let correctCount = 0;
+  let userAnswers = [];
+  let soundEnabled = true;
+
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+  });
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === "correct") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.09);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } else if (type === "wrong") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(280, ctx.currentTime);
+        osc.frequency.setValueAtTime(210, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.32);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.32);
+      } else if (type === "win") {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(n, ctx.currentTime + i * 0.11);
+          g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.11 + 0.28);
+          o.start(ctx.currentTime + i * 0.11);
+          o.stop(ctx.currentTime + i * 0.11 + 0.28);
+        });
+      }
+    } catch (e) {}
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function startQuiz() {
+    currentIdx = 0;
+    score = 0;
+    correctCount = 0;
+    userAnswers = [];
+    document.getElementById("statusBar").style.display = "flex";
+    document.getElementById("reviewList").style.display = "none";
+    showScreen("quizScreen");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentIdx];
+    document.getElementById("qCounter").textContent = `Soal ${currentIdx + 1}/${questions.length}`;
+    document.getElementById("scoreCounter").textContent = `Skor: ${score}`;
+    document.getElementById("progressFill").style.width = `${(currentIdx / questions.length) * 100}%`;
+
+    document.getElementById("topicBadge").textContent = q.topic;
+    document.getElementById("questionEmoji").textContent = q.emoji;
+    document.getElementById("contextHint").textContent = q.hint;
+    document.getElementById("questionText").textContent = q.question;
+
+    const feedbackBox = document.getElementById("feedbackBox");
+    feedbackBox.className = "feedback-box";
+    document.getElementById("nextBtn").style.display = "none";
+
+    const optionsContainer = document.getElementById("optionsContainer");
+    optionsContainer.innerHTML = "";
+
+    const letters = ["A", "B", "C", "D"];
+    q.options.forEach((opt, idx) => {
+      const cleanText = opt.replace(/^[A-D]\.\s*/, "");
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${cleanText}</span>`;
+      btn.onclick = () => selectAnswer(idx);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(selectedIdx) {
+    const q = questions[currentIdx];
+    const buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach(b => (b.disabled = true));
+
+    const isCorrect = selectedIdx === q.answer;
+    userAnswers.push({ selectedIdx, isCorrect });
+
+    buttons[q.answer].classList.add("correct");
+    if (!isCorrect) {
+      buttons[selectedIdx].classList.add("wrong");
+    }
+
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackDesc = document.getElementById("feedbackDesc");
+
+    if (isCorrect) {
+      correctCount++;
+      score += 5;
+      document.getElementById("scoreCounter").textContent = `Skor: ${score}`;
+      feedbackBox.className = "feedback-box show is-correct";
+      feedbackTitle.textContent = "Tepat Sekali! (+5 Poin) ✅";
+      feedbackDesc.textContent = q.explanation;
+      playTone("correct");
+    } else {
+      feedbackBox.className = "feedback-box show is-wrong";
+      feedbackTitle.textContent = "Kurang Tepat, Perhatikan Pembahasannya 💡";
+      feedbackDesc.textContent = q.explanation;
+      playTone("wrong");
+    }
+
+    const nextBtn = document.getElementById("nextBtn");
+    nextBtn.textContent = currentIdx === questions.length - 1 ? "Lihat Nilai Akhir 🏆" : "Soal Berikutnya ➡️";
+    nextBtn.style.display = "inline-block";
+  }
+
+  function nextQuestion() {
+    currentIdx++;
+    if (currentIdx < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("progressFill").style.width = "100%";
+    document.getElementById("statusBar").style.display = "none";
+    showScreen("resultScreen");
+
+    document.getElementById("finalScore").textContent = `Nilai: ${score}`;
+    document.getElementById("finalCorrect").textContent = `Benar: ${correctCount} dari ${questions.length} Soal`;
+
+    const medalIcon = document.getElementById("medalIcon");
+    const medalTitle = document.getElementById("medalTitle");
+
+    if (score >= 85) {
+      medalIcon.textContent = "🥇";
+      medalTitle.textContent = "Predikat: Sangat Baik (Juara PJOK!)";
+    } else if (score >= 70) {
+      medalIcon.textContent = "🥈";
+      medalTitle.textContent = "Predikat: Baik (Atlet Tangguh!)";
+    } else {
+      medalIcon.textContent = "🥉";
+      medalTitle.textContent = "Predikat: Cukup (Terus Berlatih!)";
+    }
+
+    playTone("win");
+    if (score >= 70) launchConfetti();
+    buildReview();
+  }
+
+  function buildReview() {
+    const list = document.getElementById("reviewList");
+    list.innerHTML = "<h3 style='text-align:center; color:#01579b;'>📖 Pembahasan 20 Soal PJOK Kelas 5</h3>";
+
+    questions.forEach((q, i) => {
+      const ua = userAnswers[i];
+      const status = ua.isCorrect ? "✅ Benar" : "❌ Salah";
+      const item = document.createElement("div");
+      item.className = `review-item ${ua.isCorrect ? "ok" : "no"}`;
+      item.innerHTML = `
+        <b>${q.question}</b><br>
+        <span>Status: <b>${status}</b> | Jawaban Anda: <b>${q.options[ua.selectedIdx]}</b></span><br>
+        <span style="color:#1b5e20;">Kunci Jawaban: <b>${q.options[q.answer]}</b></span><br>
+        <span style="color:#455a64;"><i>Pembahasan: ${q.explanation}</i></span>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function toggleReview() {
+    const list = document.getElementById("reviewList");
+    list.style.display = list.style.display === "block" ? "none" : "block";
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const pieces = Array.from({ length: 80 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * 4 + 2,
+      color: ["#0288d1", "#ffb300", "#00897b", "#43a047", "#e53935"][Math.floor(Math.random() * 5)]
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.y += p.d;
+        p.x += Math.sin(frame * 0.05) * 1.4;
+      });
+      frame++;
+      if (frame < 150) {
+        requestAnimationFrame(draw);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    draw();
+  }
+</script>
+
+</body>
+</html>
